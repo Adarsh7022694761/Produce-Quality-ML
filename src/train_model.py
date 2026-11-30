@@ -6,15 +6,18 @@ DATASET_DIR = ROOT / "dataset"
 WEIGHTS_OUT = ROOT / "models" / "best_quality.pt"
 
 
-def train(epochs: int = 15):
+def train(epochs: int = 10):
     if not (DATASET_DIR / "train").exists():
-        print(f"Missing dataset folders at: {DATASET_DIR / 'train'}")
-        print("Create train/ and val/ folders with Grade A, Grade B, and Grade C subfolders first.")
+        print(f"Dataset not found at {DATASET_DIR / 'train'}. Run src/prepare_dataset.py first.")
         return
 
     from ultralytics import YOLO
 
-    model = YOLO("yolov8n-cls.pt")
+    try:
+        model = YOLO("yolo26n-cls.pt")
+    except Exception:
+        model = YOLO("yolov8n-cls.pt")
+
     results = model.train(
         data=str(DATASET_DIR),
         epochs=epochs,
@@ -26,8 +29,11 @@ def train(epochs: int = 15):
 
     best_weights = Path(results.save_dir) / "weights" / "best.pt"
     if best_weights.exists():
-        shutil.copy(best_weights, WEIGHTS_OUT)
-        print(f"Updated production model weights at: {WEIGHTS_OUT}")
+        shutil.copy2(best_weights, WEIGHTS_OUT)
+        metrics = model.val(data=str(DATASET_DIR))
+        top1 = round(float(metrics.top1) * 100, 2)
+        print(f"\nSaved trained model to: {WEIGHTS_OUT}")
+        print(f"Validation Top-1 Accuracy: {top1}%")
 
 
 if __name__ == "__main__":

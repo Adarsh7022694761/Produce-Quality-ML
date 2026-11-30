@@ -12,3 +12,4 @@
 | Date | Version | Changes Made | Validation Notes |
 | :--- | :--- | :--- | :--- |
 | 2026-11-30 | v1.0.0 | Initial OpenCV HSV/LAB feature classifier + YOLOv8 training pipeline + FastAPI endpoint | Verified on synthetic & local test images |
+| 2026-11-30 | v1.1.0 | Added dataset pipeline (src/prepare_dataset.py), trained YOLO classifier weights, and interactive demo.html | Verified API on port 8001 |

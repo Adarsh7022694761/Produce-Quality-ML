@@ -1,6 +1,10 @@
 from fastapi import FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
-from quality_classifier import predict_produce_quality
+
+try:
+    from src.quality_classifier import predict_produce_quality
+except ImportError:
+    from quality_classifier import predict_produce_quality
 
 app = FastAPI(title="AgriConnect Produce Quality ML API", version="1.0.0")
 

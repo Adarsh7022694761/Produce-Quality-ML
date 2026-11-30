@@ -6,3 +6,5 @@ runs/
 dataset/
 *.pt
 !models/.gitkeep
+
+!models/best_quality.pt

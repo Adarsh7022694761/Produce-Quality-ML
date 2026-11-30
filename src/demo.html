@@ -1,0 +1,87 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Produce Quality Grading ML — Demo</title>
+  <style>
+    body { font-family: "Segoe UI", system-ui, sans-serif; background: #f1f5f9; color: #0f172a; display: flex; justify-content: center; padding: 40px 16px; }
+    .card { background: #fff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 28px; max-width: 520px; width: 100%; box-shadow: 0 4px 12px rgba(15,23,42,0.06); }
+    h1 { font-size: 1.35rem; color: #14532d; margin-bottom: 6px; }
+    p { color: #475569; font-size: 0.92rem; margin-bottom: 18px; }
+    label { display: block; font-weight: 600; font-size: 0.88rem; margin: 12px 0 6px; }
+    select, input[type="file"] { width: 100%; padding: 9px; border: 1px solid #cbd5e1; border-radius: 8px; }
+    button { margin-top: 16px; width: 100%; padding: 11px; background: #15803d; color: #fff; border: none; border-radius: 8px; font-weight: 700; font-size: 0.95rem; cursor: pointer; }
+    button:hover { background: #14532d; }
+    img { max-width: 100%; max-height: 220px; border-radius: 8px; margin-top: 14px; display: none; border: 1px solid #e2e8f0; }
+    .result { margin-top: 18px; padding: 14px; background: #f0fdf4; border: 1px solid #86efac; border-radius: 8px; display: none; font-size: 0.92rem; line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>Produce Quality Grading ML</h1>
+    <p>Upload an image of a vegetable, fruit, seed, or crop to classify its market quality grade.</p>
+
+    <label for="category">Produce Category</label>
+    <select id="category">
+      <option value="vegetable">Vegetable</option>
+      <option value="fruit">Fruit</option>
+      <option value="seed">Seeds / Grains</option>
+      <option value="crop">Cash / Field Crop</option>
+    </select>
+
+    <label for="fileInput">Upload Produce Image</label>
+    <input type="file" id="fileInput" accept="image/*" onchange="previewImage()" />
+    <img id="preview" alt="Produce preview" />
+
+    <button onclick="predictQuality()">Analyze Produce Quality</button>
+    <div class="result" id="resultBox"></div>
+  </div>
+
+  <script>
+    function previewImage() {
+      const file = document.getElementById("fileInput").files[0];
+      if (!file) return;
+      const img = document.getElementById("preview");
+      img.src = URL.createObjectURL(file);
+      img.style.display = "block";
+    }
+
+    async function predictQuality() {
+      const file = document.getElementById("fileInput").files[0];
+      const box = document.getElementById("resultBox");
+      if (!file) {
+        alert("Please select an image first.");
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("produce_type", document.getElementById("category").value);
+
+      box.style.display = "block";
+      box.innerHTML = "Running ML inference...";
+
+      try {
+        const res = await fetch("http://127.0.0.1:8001/predict-quality", {
+          method: "POST",
+          body: formData
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "Prediction failed");
+
+        box.innerHTML = `
+          <strong>Predicted Grade:</strong> ${data.grade}<br/>
+          <strong>Quality Score:</strong> ${data.quality_score} / 100<br/>
+          <strong>Confidence:</strong> ${data.confidence}<br/>
+          <strong>Model Engine:</strong> ${data.engine}<br/>
+          <strong>Summary:</strong> ${data.summary}
+        `;
+      } catch (err) {
+        box.innerHTML = `<span style="color:#b91c1c;">Error: ${err.message}. Ensure uvicorn is running on port 8001.</span>`;
+      }
+    }
+  </script>
+</body>
+</html>
